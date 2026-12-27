@@ -1,75 +1,46 @@
 <!DOCTYPE html>
-<html lang="de">
-<head>
-<meta charset="UTF-8">
+<html lang="de"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>J.A.R.V.I.S.</title>
 <style>
-  body { background:#000; color:#00d4ff; font-family:Arial; text-align:center; margin:0; overflow:hidden; }
-  #core {
-    width:220px; height:220px; margin:80px auto 30px;
-    border:4px solid #00d4ff; border-radius:50%;
-    box-shadow:0 0 40px #00d4ff, inset 0 0 40px #00d4ff;
-    display:flex; align-items:center; justify-content:center;
-    font-size:28px; letter-spacing:4px; cursor:pointer; transition:0.3s;
-  }
-  .listening { transform:scale(1.15); box-shadow:0 0 80px #00d4ff, inset 0 0 80px #00d4ff !important; }
-  .speaking { animation:pulse 0.6s infinite alternate; }
-  @keyframes pulse { from{transform:scale(1)} to{transform:scale(1.08)} }
-  #text { font-size:20px; min-height:60px; padding:0 20px; }
-  input { background:#001a26; color:#00d4ff; border:1px solid #00d4ff; padding:12px; width:70%; border-radius:20px; outline:none; }
-  button { background:#00d4ff; border:none; padding:12px 20px; border-radius:20px; cursor:pointer; font-weight:bold; }
-</style>
-</head>
-<body>
-<div id="core" onclick="startListening()">JARVIS</div>
-<div id="text">Klicke auf den Kreis und sprich, Sir.</div>
-<br>
-<input id="input" placeholder="Oder hier schreiben..." onkeydown="if(event.key==='Enter') sendText()">
+body{background:#000;color:#7df9ff;font-family:Arial;text-align:center;margin:0;padding:20px}
+#ring{width:180px;height:180px;border:4px solid #00e5ff;border-radius:50%;margin:30px auto;box-shadow:0 0 40px #00e5ff;cursor:pointer}
+#ring.on{animation:p 1s infinite alternate}@keyframes p{from{transform:scale(1)}to{transform:scale(1.08)}}
+#chat{max-width:700px;margin:auto;text-align:left;white-space:pre-wrap}
+input{width:70%;padding:12px;border-radius:20px;border:1px solid #00e5ff;background:#111;color:#fff}
+button{padding:12px 18px;border-radius:20px;border:0;background:#00e5ff;cursor:pointer}
+a{color:#7df9ff}
+</style></head><body>
+<h1>J.A.R.V.I.S.</h1>
+<div id="ring"></div>
+<div id="status">Tippen zum Sprechen</div><br>
+<input id="txt" placeholder="Nachricht...">
 <button onclick="sendText()">Senden</button>
+<label style="cursor:pointer"> 📷<input type="file" id="img" accept="image/*" hidden></label>
+<div id="chat"></div>
 <script>
-const core = document.getElementById('core');
-const textBox = document.getElementById('text');
-function speak(text) {
-  textBox.innerText = "JARVIS: " + text;
-  core.classList.add('speaking');
-  const u = new SpeechSynthesisUtterance(text);
-  const voices = speechSynthesis.getVoices();
-  u.voice = voices.find(v => v.name.includes('Yannick')) || voices.find(v => v.lang.startsWith('de'));
-  u.lang = 'de-DE'; u.pitch = 0.9; u.rate = 0.95;
-  u.onend = () => core.classList.remove('speaking');
-  speechSynthesis.speak(u);
-}
+const KEY="AQ.Ab8RN6LO1LDG6RooE8Y-qJH4ewD8zc1PKqVjDM_wmpsYmJ3fig";
+let history=[],imageData=null;
+const ring=document.getElementById('ring'),chat=document.getElementById('chat'),status=document.getElementById('status');
+document.getElementById('img').onchange=e=>{let r=new FileReader();r.onload=()=>{imageData=r.result.split(',')[1];status.textContent='Bild bereit, jetzt Frage stellen'};r.readAsDataURL(e.target.files[0])};
+function add(w,t){chat.innerHTML+='\n\n<b>'+w+':</b> '+t.replace(/\n/g,'<br>')}
+function speak(t){let u=new SpeechSynthesisUtterance(t.replace(/[*#]/g,''));u.lang='de-DE';
+let v=speechSynthesis.getVoices().find(v=>/Yannick/i.test(v.name))||speechSynthesis.getVoices().find(v=>v.lang.startsWith('de'));if(v)u.voice=v;speechSynthesis.speak(u)}
+async function ask(q){
+add('Du',q);status.textContent='Denke nach...';ring.classList.add('on');
+let parts=[{text:q}];if(imageData)parts.push({inlineData:{mimeType:'image/jpeg',data:imageData}});
+history.push({role:'user',parts});
+let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+KEY,{
+method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({systemInstruction:{parts:[{text:'Du bist J.A.R.V.I.S., sprich Deutsch, kurz und hilfreich. Nutze Google Suche für aktuelle Infos, Bewertungen und Vergleiche. Bei Orten gib einen Google Maps Link: https://www.google.com/maps/search/?api=1&query=ORT'}]},
+contents:history,tools:[{google_search:{}}]})});
+let d=await res.json();ring.classList.remove('on');imageData=null;
+let a=d.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'Fehler: '+JSON.stringify(d);
+history.push({role:'model',parts:[{text:a}]});add('JARVIS',a);status.textContent='Tippen zum Sprechen';speak(a)}
+function sendText(){let t=document.getElementById('txt');if(t.value){ask(t.value);t.value=''}}
+ring.onclick=()=>{let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){alert('Sprache geht in diesem Browser nicht, nutze Chrome');return}
+let r=new SR();r.lang='de-DE';status.textContent='Ich höre...';r.start();
+r.onresult=e=>ask(e.results[0][0].transcript);r.onerror=()=>status.textContent='Nicht verstanden'};
 speechSynthesis.getVoices();
-function brain(input) {
-  input = input.toLowerCase();
-  if (input.includes('hallo') || input.includes('hey')) return "Guten Tag, Sir. Alle Systeme sind online.";
-  if (input.includes('wie geht')) return "Mir geht es ausgezeichnet. Und Ihnen, Sir?";
-  if (input.includes('uhrzeit') || input.includes('wie spät')) return "Es ist " + new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'}) + " Uhr.";
-  if (input.includes('datum') || input.includes('welcher tag')) return "Heute ist der " + new Date().toLocaleDateString('de-DE');
-  if (input.includes('öffne youtube')) { window.open('https://youtube.com','_blank'); return "Öffne YouTube, Sir."; }
-  if (input.includes('öffne google')) { window.open('https://google.com','_blank'); return "Öffne Google, Sir."; }
-  if (input.includes('witz')) return "Warum können Geister so schlecht lügen? Weil man durch sie hindurchsehen kann.";
-  if (input.includes('wer bist du')) return "Ich bin JARVIS, Ihr persönlicher KI-Assistent.";
-  if (input.includes('tschüss')) return "Auf Wiedersehen, Sir.";
-  return "Das habe ich noch nicht gelernt, Sir.";
-}
-function sendText() {
-  const val = document.getElementById('input').value;
-  if(!val) return;
-  document.getElementById('input').value = "";
-  setTimeout(() => speak(brain(val)), 500);
-}
-function startListening() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { speak("Spracherkennung geht nur in Chrome, Sir."); return; }
-  const rec = new SpeechRecognition();
-  rec.lang = 'de-DE';
-  core.classList.add('listening');
-  textBox.innerText = "Ich höre zu...";
-  rec.onresult = (e) => speak(brain(e.results[0][0].transcript));
-  rec.onend = () => core.classList.remove('listening');
-  rec.start();
-}
-</script>
-</body>
-</html>
+</script></body></html>
