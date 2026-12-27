@@ -33,10 +33,13 @@ function speak(text) {
   textBox.innerText = "JARVIS: " + text;
   core.classList.add('speaking');
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'de-DE'; u.pitch = 0.8;
+  const voices = speechSynthesis.getVoices();
+  u.voice = voices.find(v => v.name.includes('Yannick')) || voices.find(v => v.lang.startsWith('de'));
+  u.lang = 'de-DE'; u.pitch = 0.9; u.rate = 0.95;
   u.onend = () => core.classList.remove('speaking');
   speechSynthesis.speak(u);
 }
+speechSynthesis.getVoices();
 function brain(input) {
   input = input.toLowerCase();
   if (input.includes('hallo') || input.includes('hey')) return "Guten Tag, Sir. Alle Systeme sind online.";
