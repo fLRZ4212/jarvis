@@ -28,20 +28,21 @@ document.getElementById("eingabe").value="";
 let chat=document.getElementById("chat");
 chat.innerHTML+='<div class="me"><b>Du:</b> '+text+'</div>';
 verlauf.push({role:"user",content:text});
-chat.innerHTML+='<div class="jarvis" id="laden"><b>JARVIS:</b> Denke nach...</div>';
+let id="a"+Date.now();
+chat.innerHTML+='<div class="jarvis" id="'+id+'"><b>JARVIS:</b> Denke nach...</div>';
 chat.scrollTop=chat.scrollHeight;
 try{
-let antwort=await fetch("https://text.pollinations.ai/openai",{
+let antwort=await fetch("https://text.pollinations.ai/",{
 method:"POST",
 headers:{"Content-Type":"application/json"},
-body:JSON.stringify({model:"openai",messages:verlauf})
+body:JSON.stringify({messages:verlauf})
 });
-let daten=await antwort.json();
-let textAntwort=daten.choices[0].message.content;
+let textAntwort=await antwort.text();
+if(!antwort.ok)throw new Error(textAntwort);
 verlauf.push({role:"assistant",content:textAntwort});
-document.getElementById("laden").innerHTML="<b>JARVIS:</b> "+textAntwort;
+document.getElementById(id).innerHTML="<b>JARVIS:</b> "+textAntwort;
 }catch(e){
-document.getElementById("laden").innerHTML="<b>JARVIS:</b> Fehler: "+e.message;
+document.getElementById(id).innerHTML="<b>JARVIS:</b> Fehler: "+e.message;
 }
 chat.scrollTop=chat.scrollHeight;
 }
