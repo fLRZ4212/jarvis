@@ -43,6 +43,9 @@ if(!antwort.ok)throw new Error(JSON.stringify(daten));
 let textAntwort=daten.choices[0].message.content;
 verlauf.push({role:"assistant",content:textAntwort});
 document.getElementById(id).innerHTML="<b>JARVIS:</b> "+textAntwort;
+  let stimme=new SpeechSynthesisUtterance(textAntwort);
+stimme.lang="de-DE";stimme.pitch=0.8;
+speechSynthesis.speak(stimme);
 }catch(e){
 document.getElementById(id).innerHTML="<b>JARVIS:</b> Fehler: "+e.message;
 }
