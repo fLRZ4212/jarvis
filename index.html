@@ -44,7 +44,9 @@ let textAntwort=daten.choices[0].message.content;
 verlauf.push({role:"assistant",content:textAntwort});
 document.getElementById(id).innerHTML="<b>JARVIS:</b> "+textAntwort;
   let stimme=new SpeechSynthesisUtterance(textAntwort);
-stimme.lang="de-DE";stimme.pitch=0.8;
+stimme.lang="de-DE";stimme.pitch=0.7;
+let v=speechSynthesis.getVoices().find(x=>x.lang.startsWith("de")&&(x.name.includes("Stefan")||x.name.includes("Markus")||x.name.includes("Male")));
+if(v)stimme.voice=v;
 speechSynthesis.speak(stimme);
 }catch(e){
 document.getElementById(id).innerHTML="<b>JARVIS:</b> Fehler: "+e.message;
