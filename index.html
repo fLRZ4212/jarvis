@@ -36,7 +36,7 @@ try{
 let antwort=await fetch("https://api.groq.com/openai/v1/chat/completions",{
 method:"POST",
 headers:{"Content-Type":"application/json","Authorization":"Bearer "+KEY},
-body:JSON.stringify({model:"openai/gpt-oss-20b,",messages:verlauf})
+body:JSON.stringify({model:"openai/gpt-oss-20b",messages:verlauf})
 });
 let daten=await antwort.json();
 if(!antwort.ok)throw new Error(JSON.stringify(daten));
