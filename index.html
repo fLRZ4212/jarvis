@@ -30,8 +30,8 @@ async function ask(q){
 add('Du',q);status.textContent='Denke nach...';ring.classList.add('on');
 let parts=[{text:q}];if(imageData)parts.push({inlineData:{mimeType:'image/jpeg',data:imageData}});
 history.push({role:'user',parts});
-let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+KEY,{
-method:'POST',headers:{'Content-Type':'application/json'},
+let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
+method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},
 body:JSON.stringify({systemInstruction:{parts:[{text:'Du bist J.A.R.V.I.S., sprich Deutsch, kurz und hilfreich. Nutze Google Suche für aktuelle Infos, Bewertungen und Vergleiche. Bei Orten gib einen Google Maps Link: https://www.google.com/maps/search/?api=1&query=ORT'}]},
 contents:history,tools:[{google_search:{}}]})});
 let d=await res.json();ring.classList.remove('on');imageData=null;
