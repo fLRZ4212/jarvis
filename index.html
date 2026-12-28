@@ -19,7 +19,7 @@ a{color:#7df9ff}
 <label style="cursor:pointer"> 📷<input type="file" id="img" accept="image/*" hidden></label>
 <div id="chat"></div>
 <script>
-const KEY="AQ.Ab8RN6LO1LDG6RooE8Y-qJH4ewD8zc1PKqVjDM_wmpsYmJ3fig";
+const KEY="AQ.Ab8RN6KF0yqeFwVxIJyNJhxXoEXrP_3mJPbnwkHeqPTTEe4vSw";
 let history=[],imageData=null;
 const ring=document.getElementById('ring'),chat=document.getElementById('chat'),status=document.getElementById('status');
 document.getElementById('img').onchange=e=>{let r=new FileReader();r.onload=()=>{imageData=r.result.split(',')[1];status.textContent='Bild bereit, jetzt Frage stellen'};r.readAsDataURL(e.target.files[0])};
