@@ -46,7 +46,8 @@ verlauf.push({role:"assistant",content:textAntwort});
 document.getElementById(id).innerHTML="<b>JARVIS:</b> "+textAntwort;
   let stimme=new SpeechSynthesisUtterance(textAntwort);
 stimme.lang="de-DE";stimme.pitch=0.7;
-let v=speechSynthesis.getVoices().find(x=>x.lang.startsWith("de")&&(x.name.includes("Stefan")||x.name.includes("Markus")||x.name.includes("Male")));
+speechSynthesis.getVoices();
+let v=speechSynthesis.getVoices().find(x=>x.lang.startsWith("de")&&(x.name.includes("Stefan")||x.name.includes("Conrad")||x.name.includes("Markus")||x.name.includes("deb")||x.name.includes("Male")));
 if(v)stimme.voice=v;
 speechSynthesis.speak(stimme);
 }catch(e){
