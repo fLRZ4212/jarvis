@@ -20,6 +20,10 @@ button{padding:14px 20px;border-radius:25px;border:none;background:#0ff;color:#0
 <input id="eingabe" placeholder="Nachricht schreiben...">
 <button onclick="senden()">Senden</button>
 <script>
+  let stimmen=[];
+function ladeStimmen(){stimmen=speechSynthesis.getVoices();}
+speechSynthesis.onvoiceschanged=ladeStimmen;
+ladeStimmen();
 const KEY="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";
 let verlauf=[{role:"system",content:"Du bist JARVIS aus Iron Man. Antworte kurz, höflich und auf Deutsch. Nenne den Nutzer Sir."}];
 async function senden(){
@@ -47,7 +51,8 @@ document.getElementById(id).innerHTML="<b>JARVIS:</b> "+textAntwort;
   let stimme=new SpeechSynthesisUtterance(textAntwort);
 stimme.lang="de-DE";stimme.pitch=0.7;
 speechSynthesis.getVoices();
-let v=speechSynthesis.getVoices().find(x=>x.lang.startsWith("de")&&(x.name.includes("Stefan")||x.name.includes("Conrad")||x.name.includes("Markus")||x.name.includes("deb")||x.name.includes("Male")));
+let alle=stimmen.length?stimmen:speechSynthesis.getVoices();
+let v=alle.find(x=>x.lang.startsWith("de")&&(x.name.includes("Stefan")||x.name.includes("Conrad")||x.name.includes("Markus")||x.name.includes("deb")));
 if(v)stimme.voice=v;
 alert(speechSynthesis.getVoices().filter(x=>x.lang.startsWith("de")).map(x=>x.name).join("\n"));
 speechSynthesis.speak(stimme);
