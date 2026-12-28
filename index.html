@@ -49,6 +49,7 @@ stimme.lang="de-DE";stimme.pitch=0.7;
 speechSynthesis.getVoices();
 let v=speechSynthesis.getVoices().find(x=>x.lang.startsWith("de")&&(x.name.includes("Stefan")||x.name.includes("Conrad")||x.name.includes("Markus")||x.name.includes("deb")||x.name.includes("Male")));
 if(v)stimme.voice=v;
+alert(speechSynthesis.getVoices().filter(x=>x.lang.startsWith("de")).map(x=>x.name).join("\n"));
 speechSynthesis.speak(stimme);
 }catch(e){
 document.getElementById(id).innerHTML="<b>JARVIS:</b> Fehler: "+e.message;
