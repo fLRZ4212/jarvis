@@ -20,6 +20,7 @@ button{padding:14px 20px;border-radius:25px;border:none;background:#0ff;color:#0
 <input id="eingabe" placeholder="Nachricht schreiben...">
 <button onclick="senden()">Senden</button>
 <script>
+const KEY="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";
 let verlauf=[{role:"system",content:"Du bist JARVIS aus Iron Man. Antworte kurz, höflich und auf Deutsch. Nenne den Nutzer Sir."}];
 async function senden(){
 let text=document.getElementById("eingabe").value.trim();
@@ -32,13 +33,14 @@ let id="a"+Date.now();
 chat.innerHTML+='<div class="jarvis" id="'+id+'"><b>JARVIS:</b> Denke nach...</div>';
 chat.scrollTop=chat.scrollHeight;
 try{
-let antwort=await fetch("https://text.pollinations.ai/",{
+let antwort=await fetch("https://api.groq.com/openai/v1/chat/completions",{
 method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({messages:verlauf})
+headers:{"Content-Type":"application/json","Authorization":"Bearer "+KEY},
+body:JSON.stringify({model:"llama-3.1-8b-instant",messages:verlauf})
 });
-let textAntwort=await antwort.text();
-if(!antwort.ok)throw new Error(textAntwort);
+let daten=await antwort.json();
+if(!antwort.ok)throw new Error(JSON.stringify(daten));
+let textAntwort=daten.choices[0].message.content;
 verlauf.push({role:"assistant",content:textAntwort});
 document.getElementById(id).innerHTML="<b>JARVIS:</b> "+textAntwort;
 }catch(e){
