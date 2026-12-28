@@ -52,9 +52,8 @@ document.getElementById(id).innerHTML="<b>JARVIS:</b> "+textAntwort;
 stimme.lang="de-DE";stimme.pitch=0.7;
 speechSynthesis.getVoices();
 let alle=stimmen.length?stimmen:speechSynthesis.getVoices();
-let v=alle.find(x=>x.lang.startsWith("de")&&(x.name.includes("Stefan")||x.name.includes("Conrad")||x.name.includes("Markus")||x.name.includes("deb")));
+let v=alle.find(x=>x.lang.startsWith("de")&&(x.name.includes("Stefan") ||x.name.includes("Yannick") ||x.name.includes("Conrad")||x.name.includes("Markus")||x.name.includes("deb")));
 if(v)stimme.voice=v;
-alert(speechSynthesis.getVoices().filter(x=>x.lang.startsWith("de")).map(x=>x.name).join("\n"));
 speechSynthesis.speak(stimme);
 }catch(e){
 document.getElementById(id).innerHTML="<b>JARVIS:</b> Fehler: "+e.message;
